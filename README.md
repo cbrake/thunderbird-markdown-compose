@@ -19,6 +19,7 @@ _Disclaimer: This plugin was written with Claude Code._
 - **Paste rich text as Markdown.** Tables, links, lists, and headings from a web
   page arrive as editable Markdown source.
 - **Link selected text** by pasting a URL over it.
+- **Paste finished HTML as it stands** with Ctrl+Alt+V.
 - **Markdown footer** placed above the quoted thread on new messages, replies,
   and forwards.
 - **Top or bottom posting**, chosen per reply by whether you select a passage
@@ -135,6 +136,18 @@ same shortcut on a wrapped selection removes the markers, and with nothing
 selected you get an empty pair with the cursor between them. A selection that
 spans lines is left alone.
 
+## Pasting HTML as it stands
+
+Ctrl+Alt+V pastes the clipboard's HTML without turning it into Markdown, so a
+formatted block from another tool arrives looking exactly as it did. The rest of
+the message is still written in Markdown. Scripts, forms, and embedded frames
+are removed from the pasted markup.
+
+The pasted block is wrapped in `<div class="mdc-raw">`. Any top-level element
+with that class is sent unchanged, the same way a quoted reply is, so a script
+that saves a finished HTML message as a draft can wrap its body in one to have it
+sent as written.
+
 ## Footer
 
 To start each message with a footer, open **Tools → Add-ons and Themes**,
@@ -221,7 +234,7 @@ global scope. There is no bundler and no module graph.
 | ------------------- | ----------------------------------------------------------------- |
 | `manifest.json`     | Declares the toolbar button, options page, and permissions.       |
 | `src/background.js` | Registers the toolbar button and the `compose.onBeforeSend` hook. |
-| `src/paste.js`      | Converts pasted rich text to Markdown, inside the compose editor. |
+| `src/paste.js`      | Converts pasted rich text to Markdown, or pastes HTML as is.      |
 | `src/source.js`     | Recovers Markdown source from the compose editor's HTML.          |
 | `src/link.js`       | Wraps a selection in a link when a URL is pasted.                 |
 | `src/emphasis.js`   | Wraps a selection in bold or italic for Ctrl+B and Ctrl+I.        |
@@ -284,7 +297,8 @@ Three rules keep this project small:
 
 ## Security
 
-The add-on holds two permissions, `compose` and `storage` (for the footer),
+The add-on holds three permissions, `compose`, `storage` (for the footer), and
+`clipboardRead` (for Ctrl+Alt+V),
 makes no network connections of its own, and treats pasted clipboard HTML and
 quoted messages as content someone else wrote. [SECURITY.md](SECURITY.md) records how that content is handled, what
 was checked, and the limitations that are known.

@@ -8,6 +8,15 @@ The release workflow reads the section matching a pushed tag and uses it as the
 release notes, so each `## [x.y.z]` heading must match a `manifest.json`
 version.
 
+## [0.6.0] - 2026-12-02
+
+- **Paste HTML as it stands with Ctrl+Alt+V** — a formatted block from another
+  tool is sent exactly as it looks, while the rest of the message stays in
+  Markdown.
+- **Send generated HTML drafts unchanged** — wrap the body in
+  `<div class="mdc-raw">` and it is sent as written, with no need to switch
+  conversion off.
+
 ## [0.5.0] - 2026-11-23
 
 - **Ctrl+B and Ctrl+I write Markdown** — the shortcuts wrap the selection in

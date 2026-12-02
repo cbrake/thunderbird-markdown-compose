@@ -89,9 +89,78 @@ function markdownToEditorHtml(markdown) {
     .join("<br>");
 }
 
+/** Elements and attributes removed from a raw paste: anything that can act. */
+const RAW_REMOVED_SELECTOR = [
+  "script", "style", "iframe", "frame", "object", "embed", "link", "meta",
+  "base", "form", "input", "button", "textarea", "select",
+].join(",");
+
+/**
+ * Prepare clipboard HTML to be sent as it stands.
+ *
+ * The markup comes from whatever page was copied, so active content is
+ * stripped. What is left is wrapped in `.mdc-raw`, which the send path passes
+ * through untouched (PRESERVED_SELECTOR in src/source.js).
+ *
+ * @param {string} html The clipboard's `text/html` flavour.
+ * @param {string} id A temporary id, so the wrapper can be found once inserted.
+ * @returns {string} The wrapper's HTML, or an empty string if nothing is left.
+ */
+function rawHtmlFromClipboard(html, id) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  for (const element of doc.body.querySelectorAll(RAW_REMOVED_SELECTOR)) {
+    element.remove();
+  }
+  for (const element of doc.body.querySelectorAll("*")) {
+    for (const { name, value } of [...element.attributes]) {
+      if (
+        name.startsWith("on") ||
+        /^\s*(javascript|vbscript):/i.test(value)
+      ) {
+        element.removeAttribute(name);
+      }
+    }
+  }
+  if (!doc.body.innerHTML.trim()) return "";
+  return `<div class="mdc-raw" id="${id}">${doc.body.innerHTML}</div>`;
+}
+
+/**
+ * Pass-through applies to top-level elements only, so a wrapper the editor
+ * placed inside a paragraph is moved out to sit just after it.
+ */
+function hoistRawBlock(id) {
+  const block = document.getElementById(id);
+  if (!block) return;
+  block.removeAttribute("id");
+
+  let top = block;
+  while (top.parentNode && top.parentNode !== document.body) top = top.parentNode;
+  if (top !== block && top.parentNode === document.body) top.after(block);
+}
+
+/** Set by Ctrl+Alt+V for the one paste it starts. */
+let rawPaste = false;
+
 document.addEventListener(
   "paste",
   (event) => {
+    if (rawPaste) {
+      rawPaste = false;
+      const html = event.clipboardData?.getData("text/html");
+      // A clipboard with no HTML is an ordinary paste.
+      if (!html) return;
+
+      const id = `mdc-raw-${Date.now()}`;
+      const raw = rawHtmlFromClipboard(html, id);
+      event.preventDefault();
+      if (!raw) return;
+      // execCommand keeps the paste on the editor's undo stack.
+      document.execCommand("insertHTML", false, raw);
+      hoistRawBlock(id);
+      return;
+    }
+
     if (!active) return;
 
     // A URL pasted over a selection turns that selection into the link text.
@@ -155,6 +224,28 @@ document.addEventListener(
     if (replacement === null) return;
     // execCommand keeps the change on the editor's undo stack.
     document.execCommand("insertText", false, replacement);
+  },
+  true,
+);
+
+/**
+ * Ctrl+Alt+V pastes the clipboard's HTML as it stands, to be sent unchanged.
+ * Handling the key here keeps the user gesture the clipboard read needs; the
+ * paste listener above does the inserting.
+ */
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (!event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey) {
+      return;
+    }
+    if (event.key.toLowerCase() !== "v") return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    rawPaste = true;
+    if (!document.execCommand("paste")) rawPaste = false;
   },
   true,
 );
