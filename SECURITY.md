@@ -6,9 +6,8 @@ was checked, and what is known to be imperfect.
 
 ## What the add-on can reach
 
-- **Three permissions: `compose`, `storage`, and `clipboardRead`.** `storage`
-  holds the footer and nothing else. `clipboardRead` lets Ctrl+Alt+V start a
-  paste; the clipboard is read only when you press it. There are no host permissions, so the add-on cannot read
+- **Two permissions: `compose` and `storage`.** `storage` holds the footer
+  and nothing else. There are no host permissions, so the add-on cannot read
   your mail folders, your accounts, or any website.
 - **No network access of its own.** Nothing in `src/` opens a connection,
   and there is no telemetry, no update check, and no remote configuration.
@@ -28,14 +27,6 @@ Two places, and they are the ones to read closely when changing this code.
 Both are parsed with `DOMParser`, which builds a document with no browsing
 context: scripts in the markup never run, and no remote resource is fetched
 during parsing.
-
-A raw paste (Ctrl+Alt+V) keeps the clipboard's markup rather than converting
-it, so `rawHtmlFromClipboard()` removes scripts, styles, frames, embedded
-objects, forms, event handler attributes, and `javascript:` and `vbscript:`
-URLs before inserting it. The resulting `.mdc-raw` block is passed through on
-send like a quoted reply, and the preview shows it in the same sandboxed frame.
-Remote images in it stay in place and load when the recipient opens the
-message, as they would in any HTML paste.
 
 ## What was checked
 

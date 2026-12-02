@@ -76,3 +76,23 @@ The judgement to make first is what the cap costs. Resampling is lossy and the
 recipient cannot undo it, so a screenshot shared precisely because of its fine
 detail is the case that would be let down. That argues for either a generous cap
 or a preference, and for skipping images whose saving would be small anyway.
+
+## Paste clipboard HTML as a raw block
+
+A command that pastes the clipboard's HTML unconverted, wrapped in
+`<div class="mdc-raw">` so the send path passes it through. Two attempts in
+0.6.0 development did not work in Thunderbird 151 and were removed before
+release:
+
+- **Ctrl+Alt+V in the compose script**, calling `execCommand("paste")` with the
+  `clipboardRead` permission. From a content script this only reaches a
+  textarea, so no paste event reached the editor.
+- **A `compose_body` context menu item**, reading the clipboard in the
+  background page by pasting into a contenteditable element of its own, then
+  messaging the HTML to the compose script. Nothing was inserted; the cause
+  was not diagnosed.
+
+Starting points: check the background console for which step fails, and try
+`navigator.clipboard.read()` from the compose script inside a real keydown
+handler. The insert side (strip active content, wrap, hoist to the top level)
+is in commit bad44f5.

@@ -14,7 +14,7 @@
     "48": "icons/markdown-compose.svg",
     "96": "icons/markdown-compose.svg"
   },
-  "permissions": ["compose", "storage", "clipboardRead"],
+  "permissions": ["compose", "storage"],
   "background": {
     "scripts": [
       "vendor/markdown-it.min.js",
