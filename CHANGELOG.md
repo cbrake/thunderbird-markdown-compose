@@ -8,6 +8,12 @@ The release workflow reads the section matching a pushed tag and uses it as the
 release notes, so each `## [x.y.z]` heading must match a `manifest.json`
 version.
 
+## [0.6.1] - 2026-12-15
+
+- **Replies to a selection from a plain-text message bottom-post** — the
+  cursor and footer now go below the quoted passage, as they already did for
+  HTML messages.
+
 ## [0.6.0] - 2026-12-02
 
 - **Send generated HTML drafts unchanged** — wrap the body in

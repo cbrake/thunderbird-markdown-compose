@@ -52,8 +52,10 @@ message keeps the layout above. This applies even with no footer set.
 
 A whole-message quote starts with the original's content-type `<meta>` for an
 HTML message, or with Thunderbird's own wrapper (`.moz-text-flowed`,
-`.moz-text-plain`, `pre.moz-quote-pre`) for a plain-text one. A selection quote
-starts with the selected content. Checked against drafts of both kinds of reply
+`.moz-text-plain`) for a plain-text one. A selection quote starts with the
+selected content; from a plain-text message, Thunderbird wraps that content in
+a bare `<pre class="moz-quote-pre">` (`getSelectionForQuoting()` in
+`MailMessageChild.sys.mjs`). Checked against drafts of both kinds of reply
 to HTML messages. A misjudged quote falls back to bottom-posting a whole
 message, or top-posting a selection, so the result is always a usable layout.
 
@@ -95,7 +97,6 @@ means the footer is requested only once the editor exists.
 - Whether the insertion marks an untouched message as modified, so closing it
   asks to save.
 - How "Edit as New" and templates report their type.
-- Selection replies to plain-text messages, whose quote markup is unverified.
 
 ## Out of scope
 

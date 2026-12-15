@@ -30,15 +30,15 @@ const FOOTER_BEFORE_SELECTOR = [
 /**
  * What a quote of a whole message starts with. Thunderbird opens it with the
  * original's content-type `<meta>` for an HTML message, or with its own wrapper
- * for a plain text one. A quote of a selection starts with the selected
- * content itself.
+ * div for a plain text one. A quote of a selection starts with the selected
+ * content itself, which for a plain text message is a bare
+ * `<pre class="moz-quote-pre">`, so that element is not listed here.
  */
 const WHOLE_MESSAGE_QUOTE_SELECTOR = [
   "meta",
   ".moz-text-html",
   ".moz-text-flowed",
   ".moz-text-plain",
-  "pre.moz-quote-pre",
 ].join(",");
 
 /** Whether a quote holds a selected passage rather than the whole message. */
